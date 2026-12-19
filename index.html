@@ -43,6 +43,7 @@ h3{margin-bottom:10px;color:var(--gold2);font-size:16px}
 #note{max-width:900px;margin:8px auto 0;padding:0 16px;color:var(--bad);font-size:14px;min-height:4px}
 .auth{max-width:380px;margin:40px auto;padding:0 16px}
 .auth .card{display:grid;gap:10px}
+.tel{color:var(--gold2);text-decoration:none;font-weight:600;display:inline-block;padding:2px 0}
 .lnk{background:none;border:0;color:var(--gold2);text-decoration:underline;cursor:pointer;padding:6px}
 </style>
 </head>
@@ -79,6 +80,8 @@ function say(m){document.getElementById("note").textContent=m||""}
 function setLang(l){lang=l;try{localStorage.setItem("toycrm-lang",l)}catch(e){}render()}
 function go(x){tab=x;say("");render()}
 function active(){return S.b&&new Date(S.b.paid_until)>new Date()}
+function tel(p){var n=String(p||"").replace(/[^\d+]/g,"");return n?'<a class="tel" href="tel:'+n+'">📞 '+esc(p)+'</a>':""}
+function cph(id){var c=S.c.filter(function(x){return x.id===id})[0];return c?c.phone:""}
 function cn(id){var c=S.c.filter(function(x){return x.id===id})[0];return c?esc(c.name):"?"}
 async function doAuth(){
   say("");var e=v("em").trim(),p=v("pw"),r;
@@ -109,7 +112,7 @@ function payB(id){var a=+v("p"+id),b=S.k.filter(function(x){return x.id===id})[0
 function ext(id){var b=S.all.filter(function(x){return x.id===id})[0],d=new Date(Math.max(Date.now(),new Date(b.paid_until).getTime())+30*864e5);run(sb.from("businesses").update({paid_until:d.toISOString()}).eq("id",id))}
 function chip(b){var d=b.price-b.paid;return d<=0?'<span class="chip ok">100%</span>':'<span class="chip '+(b.paid>0?"":"bad")+'">'+Math.round(b.paid/b.price*100)+'%</span>'}
 function list(a,fn){return a.length?a.map(fn).join(""):'<div class="empty">'+t("empty")+'</div>'}
-function brow(b){return '<div class="row"><div>'+cn(b.client_id)+'<small>'+esc(b.event_date)+' · '+esc(b.hall)+' · '+f(b.price)+'</small></div>'+chip(b)+'</div>'}
+function brow(b){return '<div class="row"><div>'+cn(b.client_id)+'<small>'+esc(b.event_date)+' · '+esc(b.hall)+' · '+f(b.price)+'</small><small>'+tel(cph(b.client_id))+'</small></div>'+chip(b)+'</div>'}
 function render(){
   document.documentElement.lang=lang==="kaa"?"kk":lang;
   document.getElementById("lang").value=lang;
@@ -152,9 +155,9 @@ function render(){
     '<div class="card">'+list(S.k,function(b){return '<div class="row"><div>'+cn(b.client_id)+'<small>'+esc(b.event_date)+' · '+esc(b.hall)+' · '+f(b.price)+'</small></div><div class="pay">'+chip(b)+'<button class="x" onclick="delB(\''+b.id+'\')">✕</button></div></div>'})+'</div>';
   }else if(tab==="cli"){
     h+='<div class="card"><h3>'+t("newc")+'</h3><div class="form"><input id="cn" placeholder="'+t("name")+'"><input id="cp" placeholder="'+t("phone")+'"><button class="go" onclick="addC()">'+t("add")+'</button></div></div>'+
-    '<div class="card">'+list(S.c,function(c){return '<div class="row"><div>'+esc(c.name)+'<small>'+esc(c.phone)+'</small></div><button class="x" onclick="delC(\''+c.id+'\')">✕</button></div>'})+'</div>';
+    '<div class="card">'+list(S.c,function(c){return '<div class="row"><div>'+esc(c.name)+'<small>'+tel(c.phone)+'</small></div><button class="x" onclick="delC(\''+c.id+'\')">✕</button></div>'})+'</div>';
   }else if(tab==="debt"){
-    h+='<div class="card"><h3>'+t("debtors")+'</h3>'+list(debtors,function(b){return '<div class="row"><div>'+cn(b.client_id)+'<small>'+esc(b.event_date)+' · '+f(b.price-b.paid)+'</small></div><div class="pay"><input id="p'+b.id+'" type="number" min="0" placeholder="'+t("pay")+'"><button class="go" onclick="payB(\''+b.id+'\')">'+t("pay")+'</button></div></div>'})+'</div>';
+    h+='<div class="card"><h3>'+t("debtors")+'</h3>'+list(debtors,function(b){return '<div class="row"><div>'+cn(b.client_id)+'<small>'+esc(b.event_date)+' · '+f(b.price-b.paid)+'</small><small>'+tel(cph(b.client_id))+'</small></div><div class="pay"><input id="p'+b.id+'" type="number" min="0" placeholder="'+t("pay")+'"><button class="go" onclick="payB(\''+b.id+'\')">'+t("pay")+'</button></div></div>'})+'</div>';
   }else{
     h+='<div class="card"><h3>'+t("adm")+' ('+S.all.length+')</h3>'+list(S.all,function(b){return '<div class="row"><div>'+esc(b.name)+'<small>'+t("until")+': '+esc(new Date(b.paid_until).toLocaleDateString("ru-RU"))+'</small></div><button class="go" onclick="ext(\''+b.id+'\')">'+t("ext")+'</button></div>'})+'</div>';
   }
