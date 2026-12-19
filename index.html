@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>ToyCRM</title>
+<meta name="claude:search" content="ToyCRM working app: a dark navy and gold CRM for wedding halls and event businesses where you add clients, create bookings, record payments and track debts. Data stays in the browser. Switch between Karakalpak, Uzbek and Russian. Works on phone and desktop.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#070b1a;--card:#111b3a;--line:#223056;--gold:#d4af37;--gold2:#f0d77a;--tx:#eef1fb;--mu:#8e9bc4;--ok:#3ecf8e;--bad:#ff6b6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1000px 500px at 70% -10%,#16265a 0,var(--bg) 60%);background-color:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;line-height:1.45}
+.gold{background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(7,11,26,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:20px}
+select,input,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+input,select{width:100%}
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:900px;margin:0 auto}
+nav button{white-space:nowrap;cursor:pointer;color:var(--mu)}
+nav button.on{border-color:var(--gold);color:var(--gold2)}
+main{max-width:900px;margin:0 auto;padding:0 16px 40px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:linear-gradient(180deg,var(--card),#0d1630);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.l{color:var(--mu);font-size:13px}.v{font-size:24px;font-weight:800}
+h3{margin-bottom:10px;color:var(--gold2);font-size:16px}
+.form{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.go{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#1a1405;font-weight:700;border:0;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row:last-child{border:0}.row small{display:block;color:var(--mu)}
+.chip{font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid var(--gold);color:var(--gold2)}
+.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.bad{border-color:var(--bad);color:var(--bad)}
+.pay{display:flex;gap:6px}.pay input{width:120px}
+.x{cursor:pointer;color:var(--bad);background:transparent;border-color:var(--bad);padding:6px 10px}
+.empty{color:var(--mu);padding:8px 0}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#070b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ToyCRM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+</head>
+<body>
+<header>
+  <div class="logo"><span class="gold">Toy</span>CRM</div>
+  <select id="lang" style="width:auto" onchange="setLang(this.value)">
+    <option value="kaa">Qaraqalpaqsha</option>
+    <option value="uz">O’zbekcha</option>
+    <option value="ru">Русский</option>
+  </select>
+</header>
+<nav id="nav"></nav>
+<main id="view"></main>
+
+<script>
+var L={
+kaa:{dash:"Dashboard",book:"Bronlar",cli:"Klientler",debt:"Qarızlar",s1:"Jaqın bronlar",s2:"Túsken tólem",s3:"Qarızdarlıq",s4:"Klientler",name:"Atı",phone:"Telefon",add:"Qosıw",client:"Klient",date:"Sáne",hall:"Zal / xızmet",price:"Bahası",paid:"Aldın tólengen",pay:"Tólew",del:"Óshiriw",empty:"Ele maǵlıwmat joq",nocl:"Aldın klient qosıń",upc:"Jaqın bronlar",newb:"Jańa bron",newc:"Jańa klient",debtors:"Qarızdarlar",cur:"swm"},
+uz:{dash:"Dashboard",book:"Bronlar",cli:"Mijozlar",debt:"Qarzlar",s1:"Yaqin bronlar",s2:"Tushgan to’lov",s3:"Qarzdorlik",s4:"Mijozlar",name:"Ismi",phone:"Telefon",add:"Qo’shish",client:"Mijoz",date:"Sana",hall:"Zal / xizmat",price:"Narxi",paid:"Oldindan to’langan",pay:"To’lash",del:"O’chirish",empty:"Ma’lumot yo’q",nocl:"Avval mijoz qo’shing",upc:"Yaqin bronlar",newb:"Yangi bron",newc:"Yangi mijoz",debtors:"Qarzdorlar",cur:"so’m"},
+ru:{dash:"Дашборд",book:"Брони",cli:"Клиенты",debt:"Долги",s1:"Ближайшие брони",s2:"Получено оплат",s3:"Долги",s4:"Клиенты",name:"Имя",phone:"Телефон",add:"Добавить",client:"Клиент",date:"Дата",hall:"Зал / услуга",price:"Цена",paid:"Предоплата",pay:"Оплатить",del:"Удалить",empty:"Пока пусто",nocl:"Сначала добавьте клиента",upc:"Ближайшие брони",newb:"Новая бронь",newc:"Новый клиент",debtors:"Должники",cur:"сум"}
+};
+var lang="kaa",tab="dash",S=null;
+try{lang=localStorage.getItem("toycrm-lang")||"kaa";S=JSON.parse(localStorage.getItem("toycrm-data"))}catch(e){}
+if(!S)S={i:10,c:[{id:1,n:"Aruzhan",p:"+998 90 111 22 33"},{id:2,n:"Madina",p:"+998 91 222 33 44"}],b:[{id:3,c:1,d:"2026-12-24",h:"Alem Toyxana",pr:12000000,pd:8000000},{id:4,c:2,d:"2026-12-28",h:"Grand Hall",pr:9000000,pd:0}]};
+function save(){try{localStorage.setItem("toycrm-data",JSON.stringify(S))}catch(e){}}
+function t(k){return L[lang][k]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function f(n){return Number(n).toLocaleString("ru-RU")+" "+t("cur")}
+function cn(id){var c=S.c.filter(function(x){return x.id===id})[0];return c?esc(c.n):"?"}
+function v(id){return document.getElementById(id).value}
+function setLang(l){lang=l;try{localStorage.setItem("toycrm-lang",l)}catch(e){}render()}
+function go(x){tab=x;render()}
+function addC(){var n=v("cn").trim();if(!n)return;S.c.push({id:S.i++,n:n,p:v("cp").trim()});save();render()}
+function delC(id){S.c=S.c.filter(function(x){return x.id!==id});S.b=S.b.filter(function(x){return x.c!==id});save();render()}
+function addB(){var pr=+v("bp"),pd=+v("bd")||0;if(!v("bc")||!v("bdt")||!pr)return;S.b.push({id:S.i++,c:+v("bc"),d:v("bdt"),h:v("bh").trim(),pr:pr,pd:Math.min(pd,pr)});save();render()}
+function delB(id){S.b=S.b.filter(function(x){return x.id!==id});save();render()}
+function payB(id){var a=+v("p"+id);if(!(a>0))return;S.b.forEach(function(x){if(x.id===id)x.pd=Math.min(x.pr,x.pd+a)});save();render()}
+function chip(b){var d=b.pr-b.pd;return d<=0?'<span class="chip ok">100%</span>':'<span class="chip '+(b.pd?"":"bad")+'">'+Math.round(b.pd/b.pr*100)+'%</span>'}
+function list(arr,fn){return arr.length?arr.map(fn).join(""):'<div class="empty">'+t("empty")+'</div>'}
+function brow(b){return '<div class="row"><div>'+cn(b.c)+'<small>'+esc(b.d)+' · '+esc(b.h)+' · '+f(b.pr)+'</small></div>'+chip(b)+'</div>'}
+function render(){
+  document.documentElement.lang=lang==="kaa"?"kk":lang;
+  document.getElementById("lang").value=lang;
+  document.getElementById("nav").innerHTML=["dash","book","cli","debt"].map(function(k){return '<button class="'+(tab===k?"on":"")+'" onclick="go(\''+k+'\')">'+t(k)+'</button>'}).join("");
+  var today=new Date().toISOString().slice(0,10);
+  var up=S.b.filter(function(b){return b.d>=today}).sort(function(a,b){return a.d<b.d?-1:1});
+  var rev=0,debt=0;S.b.forEach(function(b){rev+=b.pd;debt+=b.pr-b.pd});
+  var debtors=S.b.filter(function(b){return b.pr>b.pd});
+  var h="";
+  if(tab==="dash"){
+    h='<div class="grid"><div class="card"><div class="l">'+t("s1")+'</div><div class="v">'+up.length+'</div></div>'+
+    '<div class="card"><div class="l">'+t("s2")+'</div><div class="v gold">'+f(rev)+'</div></div>'+
+    '<div class="card"><div class="l">'+t("s3")+'</div><div class="v" style="color:var(--bad)">'+f(debt)+'</div></div>'+
+    '<div class="card"><div class="l">'+t("s4")+'</div><div class="v">'+S.c.length+'</div></div></div>'+
+    '<div class="card"><h3>'+t("upc")+'</h3>'+list(up,brow)+'</div>';
+  }else if(tab==="book"){
+    h='<div class="card"><h3>'+t("newb")+'</h3>'+(S.c.length?
+    '<div class="form"><select id="bc">'+S.c.map(function(c){return '<option value="'+c.id+'">'+esc(c.n)+'</option>'}).join("")+'</select>'+
+    '<input id="bdt" type="date" min="'+today+'"><input id="bh" placeholder="'+t("hall")+'">'+
+    '<input id="bp" type="number" min="0" placeholder="'+t("price")+'"><input id="bd" type="number" min="0" placeholder="'+t("paid")+'">'+
+    '<button class="go" onclick="addB()">'+t("add")+'</button></div>':'<div class="empty">'+t("nocl")+'</div>')+'</div>'+
+    '<div class="card">'+list(S.b.slice().sort(function(a,b){return a.d<b.d?-1:1}),function(b){return '<div class="row"><div>'+cn(b.c)+'<small>'+esc(b.d)+' · '+esc(b.h)+' · '+f(b.pr)+'</small></div><div class="pay">'+chip(b)+'<button class="x" onclick="delB('+b.id+')">✕</button></div></div>'})+'</div>';
+  }else if(tab==="cli"){
+    h='<div class="card"><h3>'+t("newc")+'</h3><div class="form"><input id="cn" placeholder="'+t("name")+'"><input id="cp" placeholder="'+t("phone")+'"><button class="go" onclick="addC()">'+t("add")+'</button></div></div>'+
+    '<div class="card">'+list(S.c,function(c){return '<div class="row"><div>'+esc(c.n)+'<small>'+esc(c.p)+'</small></div><button class="x" onclick="delC('+c.id+')">✕</button></div>'})+'</div>';
+  }else{
+    h='<div class="card"><h3>'+t("debtors")+'</h3>'+list(debtors,function(b){return '<div class="row"><div>'+cn(b.c)+'<small>'+esc(b.d)+' · '+f(b.pr-b.pd)+'</small></div><div class="pay"><input id="p'+b.id+'" type="number" min="0" placeholder="'+t("pay")+'"><button class="go" onclick="payB('+b.id+')">'+t("pay")+'</button></div></div>'})+'</div>';
+  }
+  document.getElementById("view").innerHTML=h;
+}
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
